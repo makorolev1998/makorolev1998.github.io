@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ёлка смены 2026 — Итоги года</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(ellipse at bottom, #0f2942 0%, #050b14 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+      user-select: none;
+    }
+
+    /* Северное сияние */
+    .aurora {
+      position: fixed;
+      top: 0; left: 0; right: 0; height: 55vh;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      opacity: 0.65;
+    }
+    .aurora-wave {
+      position: absolute;
+      width: 200%;
+      height: 100%;
+      top: -20%;
+      left: -50%;
+      background: radial-gradient(ellipse at 50% 50%, rgba(16, 185, 129, 0.35), rgba(59, 130, 246, 0.2), rgba(139, 92, 246, 0.15), transparent 70%);
+      filter: blur(28px);
+      animation: auroraMove 12s ease-in-out infinite alternate;
+    }
+    .aurora-wave:nth-child(2) {
+      background: radial-gradient(ellipse at 30% 40%, rgba(52, 211, 153, 0.3), rgba(14, 165, 233, 0.25), transparent 65%);
+      animation-duration: 16s;
+      animation-direction: alternate-reverse;
+    }
+    @keyframes auroraMove {
+      0% { transform: translateX(-8%) skewX(-6deg) scaleY(0.95); }
+      50% { transform: translateX(5%) skewX(4deg) scaleY(1.08); }
+      100% { transform: translateX(-4%) skewX(-3deg) scaleY(0.98); }
+    }
+
+    /* Летящие самолёты */
+    .plane {
+      position: fixed;
+      font-size: 20px;
+      opacity: 0.7;
+      pointer-events: none;
+      z-index: 1;
+      filter: drop-shadow(0 0 6px rgba(255,255,255,0.6));
+      animation: flyRight 22s linear infinite;
+    }
+    .plane.p2 {
+      top: 22%;
+      font-size: 15px;
+      animation-duration: 30s;
+      animation-delay: -10s;
+    }
+    @keyframes flyRight {
+      0% { left: -40px; transform: translateY(0px) rotate(-5deg); }
+      50% { transform: translateY(-12px) rotate(-3deg); }
+      100% { left: 110vw; transform: translateY(4px) rotate(-5deg); }
+    }
+
+    /* Канвас для салюта и снега */
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .header {
+      position: relative;
+      z-index: 5;
+      text-align: center;
+      padding: 14px 12px 4px;
+    }
+    .header h1 {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, #fde047, #34d399, #60a5fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .header p {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-top: 3px;
+    }
+
+    /* Сцена ёлки */
+    .tree-stage {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 420px;
+      height: 520px;
+      margin: 0 auto;
+    }
+
+    /* Звезда на макушке */
+    .star-btn {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 56px;
+      height: 56px;
+      cursor: pointer;
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: starPulse 2.4s ease-in-out infinite;
+    }
+    @keyframes starPulse {
+      0%, 100% { transform: translateX(-50%) scale(1); filter: drop-shadow(0 0 10px #facc15); }
+      50% { transform: translateX(-50%) scale(1.12); filter: drop-shadow(0 0 22px #fde047); }
+    }
+
+    /* SVG Ёлка */
+    .tree-svg {
+      width: 100%;
+      height: 460px;
+      display: block;
+      cursor: pointer;
+    }
+
+    /* Шарики сотрудников */
+    .ornament {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+      z-index: 12;
+      box-shadow: inset -4px -5px 8px rgba(0,0,0,0.45), inset 3px 3px 6px rgba(255,255,255,0.65), 0 4px 10px rgba(0,0,0,0.5);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ornament::before {
+      content: '';
+      position: absolute;
+      top: -5px;
+      width: 8px;
+      height: 5px;
+      background: linear-gradient(90deg, #ca8a04, #fef08a, #ca8a04);
+      border-radius: 2px 2px 0 0;
+    }
+    .ornament:hover, .ornament:active {
+      transform: translate(-50%, -50%) scale(1.25);
+      z-index: 20;
+    }
+    .ornament-tip {
+      position: absolute;
+      bottom: -18px;
+      background: rgba(15, 23, 42, 0.88);
+      color: #f8fafc;
+      font-size: 9px;
+      font-weight: 600;
+      padding: 1px 5px;
+      border-radius: 4px;
+      white-space: nowrap;
+      pointer-events: none;
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+
+    /* Снежный покров и подарки */
+    .snow-ground {
+      position: absolute;
+      bottom: 0;
+      left: -5%;
+      right: -5%;
+      height: 75px;
+      background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 100%);
+      border-radius: 50% 50% 0 0 / 35px 35px 0 0;
+      box-shadow: 0 -4px 20px rgba(255,255,255,0.35);
+      z-index: 8;
+    }
+    .gifts-row {
+      position: absolute;
+      bottom: 16px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-end;
+      padding: 0 24px;
+      z-index: 14;
+    }
+    .gift-box {
+      cursor: pointer;
+      font-size: 32px;
+      transition: transform 0.2s;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.4));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .gift-box:active { transform: scale(1.2) rotate(-6deg); }
+    .gift-label {
+      font-size: 9px;
+      font-weight: 700;
+      color: #0f172a;
+      background: rgba(255,255,255,0.9);
+      padding: 1px 5px;
+      border-radius: 6px;
+      margin-top: -2px;
+    }
+
+    /* Модальные окна */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      backdrop-filter: blur(6px);
+      z-index: 40;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: linear-gradient(160deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 390px;
+      padding: 20px;
+      position: relative;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.65);
+      animation: popIn 0.25s ease-out;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .close-btn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.1);
+      border: none;
+      color: #f8fafc;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    /* Индикатор слайдов */
+    .slide-dots {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+      padding-right: 34px;
+    }
+    .dot {
+      flex: 1;
+      height: 4px;
+      border-radius: 2px;
+      background: rgba(255,255,255,0.18);
+      transition: background 0.25s;
+    }
+    .dot.active { background: #34d399; }
+
+    .slide-body { min-height: 255px; display: flex; flex-direction: column; justify-content: center; }
+    .emp-title { font-size: 18px; font-weight: 800; color: #f8fafc; line-height: 1.25; }
+    .emp-role { font-size: 12px; color: #34d399; font-weight: 600; margin-top: 4px; margin-bottom: 12px; }
+    .nom-badge {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: #6ee7b7;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .emp-desc { font-size: 13.5px; color: #cbd5e1; line-height: 1.45; }
+
+    .stat-row {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    .stat-lbl { font-size: 11px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.4px; }
+    .stat-num { font-size: 16px; font-weight: 800; color: #f8fafc; margin-top: 2px; }
+    .prog-bg {
+      width: 100%;
+      height: 7px;
+      background: rgba(255,255,255,0.12);
+      border-radius: 4px;
+      margin-top: 6px;
+      overflow: hidden;
+    }
+    .prog-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, #10b981, #34d399); }
+    .prog-fill.blue { background: linear-gradient(90deg, #0284c7, #38bdf8); }
+    .stat-sub { font-size: 11.5px; color: #cbd5e1; margin-top: 4px; }
+
+    /* Голосование */
+    .vote-btn {
+      width: 100%;
+      padding: 14px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(90deg, #10b981, #059669);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 12px;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.35);
+    }
+    .vote-btn:active { transform: scale(0.97); }
+
+    /* Колесо призов */
+    .wheel-wrap {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      margin: 4px auto 10px;
+    }
+    .wheel-pointer {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 20px;
+      color: #facc15;
+      z-index: 5;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));
+    }
+    #wheelCanvas {
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      border: 4px solid #facc15;
+      transition: transform 3.2s cubic-bezier(0.17, 0.89, 0.32, 1.05);
+    }
+    .spin-btn {
+      background: linear-gradient(90deg, #f59e0b, #eab308);
+      color: #0f172a;
+      font-weight: 800;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 14px;
+      cursor: pointer;
+      display: block;
+      margin: 0 auto;
+    }
+    .prize-result {
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #fde047;
+      margin-top: 8px;
+      min-height: 20px;
+    }
+
+    /* Навигация слайдов */
+    .nav-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .nav-btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.06);
+      color: #f8fafc;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .nav-btn.primary {
+      background: #2563eb;
+      border-color: #3b82f6;
+    }
+
+    /* Квиз */
+    .quiz-q { font-size: 15px; font-weight: 700; margin-bottom: 14px; line-height: 1.4; }
+    .quiz-opt {
+      width: 100%;
+      text-align: left;
+      padding: 11px 14px;
+      border-radius: 11px;
+      border: 1px solid rgba(148,163,184,0.25);
+      background: rgba(255,255,255,0.06);
+      color: #f8fafc;
+      font-size: 13.5px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .quiz-opt.correct { background: rgba(16, 185, 129, 0.3); border-color: #34d399; }
+    .quiz-opt.wrong { background: rgba(239, 68, 68, 0.3); border-color: #f87171; }
+
+    /* Большие имена на 3-м слайде звезды */
+    .top3-big {
+      font-size: 17px;
+      font-weight: 800;
+      color: #fde047;
+      margin-bottom: 6px;
+      line-height: 1.25;
+    }
+    .mini-list { font-size: 12px; color: #cbd5e1; margin-top: 4px; line-height: 1.45; }
+  </style>
+</head>
+<body>
+
+<div class="aurora">
+  <div class="aurora-wave"></div>
+  <div class="aurora-wave"></div>
+</div>
+<div class="plane" style="top: 12%;">✈️</div>
+<div class="plane p2">🛫</div>
+<canvas id="fxCanvas"></canvas>
+
+<div class="header">
+  <h1>Ёлка смены 2026 • Airbus</h1>
+  <p>Нажми на шар коллеги, звезду итогов или подарки под ёлкой</p>
+</div>
+
+<div class="tree-stage" id="treeStage">
+  <!-- Звезда общих итогов -->
+  <div class="star-btn" id="starBtn" title="Общие итоги года">
+    <svg width="54" height="54" viewBox="0 0 64 64">
+      <polygon points="32,4 40,22 60,24 45,38 49,58 32,48 15,58 19,38 4,24 24,22" fill="#facc15" stroke="#fef08a" stroke-width="2"/>
+    </svg>
+  </div>
+
+  <!-- Реалистичная пушистая ёлка -->
+  <svg class="tree-svg" id="treeSvg" viewBox="0 0 400 460">
+    <defs>
+      <radialGradient id="pine1" cx="50%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#15803d"/>
+        <stop offset="65%" stop-color="#14532d"/>
+        <stop offset="100%" stop-color="#052e16"/>
+      </radialGradient>
+      <radialGradient id="pine2" cx="50%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#16a34a"/>
+        <stop offset="65%" stop-color="#15803d"/>
+        <stop offset="100%" stop-color="#064e3b"/>
+      </radialGradient>
+    </defs>
+    <!-- Ствол -->
+    <rect x="182" y="385" width="36" height="55" rx="4" fill="#451a03"/>
+    <!-- Нижний ярус -->
+    <path d="M200,220 C140,280 75,335 35,395 C100,410 155,405 200,400 C245,405 300,410 365,395 C325,335 260,280 200,220 Z" fill="url(#pine1)"/>
+    <!-- Средний ярус -->
+    <path d="M200,145 C150,200 95,250 60,305 C120,320 165,315 200,310 C235,315 280,320 340,305 C305,250 250,200 200,145 Z" fill="url(#pine2)"/>
+    <!-- Верхний ярус -->
+    <path d="M200,75 C165,120 125,165 95,215 C140,228 175,224 200,220 C225,224 260,228 305,215 C275,165 235,120 200,75 Z" fill="url(#pine1)"/>
+    <!-- Макушка -->
+    <path d="M200,32 C180,65 155,95 135,130 C165,138 185,135 200,133 C215,135 235,138 265,130 C245,95 220,65 200,32 Z" fill="url(#pine2)"/>
+    <!-- Огоньки гирлянды -->
+    <g fill="#fef08a" opacity="0.85">
+      <circle cx="175" cy="110" r="3"/><circle cx="220" cy="118" r="3"/>
+      <circle cx="145" cy="180" r="3.5"/><circle cx="195" cy="192" r="3.5"/><circle cx="250" cy="185" r="3.5"/>
+      <circle cx="110" cy="270" r="4"/><circle cx="170" cy="285" r="4"/><circle cx="235" cy="280" r="4"/><circle cx="290" cy="268" r="4"/>
+      <circle cx="80" cy="365" r="4"/><circle cx="145" cy="378" r="4"/><circle cx="215" cy="375" r="4"/><circle cx="285" cy="370" r="4"/><circle cx="330" cy="360" r="4"/>
+    </g>
+  </svg>
+
+  <!-- Контейнер для 20 шаров -->
+  <div id="ornamentsLayer"></div>
+
+  <!-- Снежный покров и интерактивные подарки -->
+  <div class="snow-ground"></div>
+  <div class="gifts-row">
+    <div class="gift-box" onclick="openQuiz(0, event)">🎁<span class="gift-label">A320 №1</span></div>
+    <div class="gift-box" onclick="openQuiz(2, event)">🎀<span class="gift-label">A320 №2</span></div>
+    <div class="gift-box" onclick="openQuiz(4, event)">🎁<span class="gift-label">A320 №3</span></div>
+    <div class="gift-box" onclick="openQuiz(6, event)">🎄<span class="gift-label">A320 №4</span></div>
+  </div>
+</div>
+
+<!-- Модальное окно сотрудника (5 слайдов) -->
+<div class="modal-backdrop" id="empModal">
+  <div class="modal-card">
+    <button class="close-btn" onclick="closeModal('empModal')">✕</button>
+    <div class="slide-dots" id="empDots"></div>
+    <div class="slide-body" id="empSlideBody"></div>
+    <div class="nav-row">
+      <button class="nav-btn" id="empPrev" onclick="stepEmpSlide(-1)">← Назад</button>
+      <button class="nav-btn primary" id="empNext" onclick="stepEmpSlide(1)">Далее →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Модальное окно общих итогов (Звезда) -->
+<div class="modal-backdrop" id="starModal">
+  <div class="modal-card">
+    <button class="close-btn" onclick="closeModal('starModal')">✕</button>
+    <div class="slide-dots" id="starDots"></div>
+    <div class="slide-body" id="starSlideBody"></div>
+    <div class="nav-row">
+      <button class="nav-btn" id="starPrev" onclick="stepStarSlide(-1)">← Назад</button>
+      <button class="nav-btn primary" id="starNext" onclick="stepStarSlide(1)">Далее →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Модальное окно викторины A320 -->
+<div class="modal-backdrop" id="quizModal">
+  <div class="modal-card">
+    <button class="close-btn" onclick="closeModal('quizModal')">✕</button>
+    <div style="font-size:12px; color:#38bdf8; font-weight:700; margin-bottom:6px;">ИНЖЕНЕРНЫЙ СЮРПРИЗ • AIRBUS A320</div>
+    <div id="quizBody"></div>
+    <div class="nav-row">
+      <button class="nav-btn primary" onclick="nextQuizQuestion()">Следующий вопрос →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  if (window.Telegram && window.Telegram.WebApp) {
+    window.Telegram.WebApp.ready();
+    window.Telegram.WebApp.expand();
+  }
+
+  const EMPLOYEES = [{"id": 1, "name": "Карамнов Александр Николаевич", "short": "Карамнов А.Н.", "role": "Ведущий инженер • Смена 1", "hours": 2355, "days": 113, "nights": 0, "trips": 22, "vac": 21, "nom": "Абсолютный авторитет и лидер налёта 2026", "desc": "Главный эксперт смены и абсолютный чемпион года по часам на линии (2 355 ч). Держит под контролем самые сложные борта и выручает в любой ситуации.", "color": "#ef4444"}, {"id": 2, "name": "Адельшин Донат Вениаминович", "short": "Адельшин Д.В.", "role": "Инженер В1 • Смена 1", "hours": 2346, "days": 58, "nights": 60, "trips": 75, "vac": 45, "nom": "Чемодан — Вокзал — Самара (KUF)", "desc": "Главный путешественник бригады: 75 дней в командировках и второе место по общему налёту. Всегда готов к вылету на выездное обслуживание.", "color": "#f59e0b"}, {"id": 3, "name": "Новичихин Алексей Олегович", "short": "Новичихин А.О.", "role": "Инженер В2 • Смена 1", "hours": 2219, "days": 66, "nights": 64, "trips": 52, "vac": 40, "nom": "Повелитель ночного перрона и авионики", "desc": "Тройка лидеров смены и рекордсмен по ночным сменам (64 ночи). Разберётся с любой индикацией в кабине даже в 4 утра.", "color": "#3b82f6"}, {"id": 4, "name": "Ушаков Андрей Сергеевич", "short": "Ушаков А.С.", "role": "Инженер В1 • Смена 1", "hours": 2207, "days": 67, "nights": 63, "trips": 50, "vac": 44, "nom": "Железный ритм и точность выпусков", "desc": "Стабильная опора Смены 1: свыше 2 200 часов, 63 ночные смены и 50 дней командировок без потери темпа.", "color": "#10b981"}, {"id": 5, "name": "Королёв Максим Александрович", "short": "Королёв М.А.", "role": "Ведущий инженер • Смена 3", "hours": 2122, "days": 73, "nights": 49, "trips": 74, "vac": 42, "nom": "Главный штурман линейных станций", "desc": "Серебряный призёр по командировкам (74 дня) и надёжный рулевой Смены 3. Идеально закрыл годовую норму отпуска ровно в 42 дня.", "color": "#8b5cf6"}, {"id": 6, "name": "Заветов Сергей Александрович", "short": "Заветов С.А.", "role": "Инженер В1 • Смена 3", "hours": 1894, "days": 78, "nights": 64, "trips": 29, "vac": 29, "nom": "Ночной дозор Внуково", "desc": "Солидер года по ночным сменам (64 ночи) и один из самых активных инженеров на дневных выпусках (78 дней).", "color": "#ec4899"}, {"id": 7, "name": "Тарусин Илья Викторович", "short": "Тарусин И.В.", "role": "Инженер В1 • Смена 2", "hours": 1890, "days": 63, "nights": 46, "trips": 51, "vac": 87, "nom": "Чемпион идеального баланса", "desc": "Абсолютный рекордсмен бригады по отпускным дням (87 дней), при этом умудрился набрать почти 1 900 часов и 51 день командировок.", "color": "#06b6d4"}, {"id": 8, "name": "Обыденнов Дмитрий Николаевич", "short": "Обыденнов Д.Н.", "role": "Инженер В1 • Смена 3", "hours": 1783, "days": 73, "nights": 63, "trips": 31, "vac": 42, "nom": "Хранитель спокойствия Смены 3", "desc": "Ровно 42 дня отпуска по учебнику, 63 ночные смены и уверенная работа на всех трёх бортах бригады.", "color": "#f97316"}, {"id": 9, "name": "Брысин Александр Григорьевич", "short": "Брысин А.Г.", "role": "Инженер бригады", "hours": 1781, "days": 157, "nights": 0, "trips": 3, "vac": 0, "nom": "Всегда рады видеть в нашей бригаде!", "desc": "Рекордсмен по дневным выходам (157 смен) без единого пропуска и отпуска. Человек, которому всегда искренне рады в нашей команде!", "color": "#eab308"}, {"id": 10, "name": "Евграфов Евгений Павлович", "short": "Евграфов Е.П.", "role": "Инженер В1 • Смена 4", "hours": 1722, "days": 61, "nights": 47, "trips": 52, "vac": 77, "nom": "Надёжный щит Смены 4", "desc": "Бронзовый призёр по командировкам (52 дня) и второе место по отпускным дням (77 дней) при отличной выработке.", "color": "#ef4444"}, {"id": 11, "name": "Самарин Владимир Александрович", "short": "Самарин В.А.", "role": "Инженер В2 • Смена 2", "hours": 1248, "days": 33, "nights": 33, "trips": 47, "vac": 14, "nom": "Авионик-путешественник", "desc": "Идеальная симметрия: 33 дневных и 33 ночных смены, плюс 47 дней в командировках в помощь региональным станциям.", "color": "#3b82f6"}, {"id": 12, "name": "Нуйкин Николай Николаевич", "short": "Нуйкин Н.Н.", "role": "Инженер В2 • Смена 4", "hours": 1100, "days": 50, "nights": 50, "trips": 0, "vac": 45, "nom": "Главное возвращение 2027 — вся смена очень ждёт!", "desc": "Отработал ровные 50 дневных и 50 ночных смен. Вся бригада ждёт скорейшего возвращения в строй в новом году!", "color": "#10b981"}, {"id": 13, "name": "Андреев Денис Иванович", "short": "Андреев Д.И.", "role": "Инженер В1 • Смена 2", "hours": 887, "days": 27, "nights": 21, "trips": 14, "vac": 0, "nom": "Стремительный взлёт второго полугодия", "desc": "Бодро ворвался в рабочий ритм во второй половине года, сразу подключившись к ночным сменам и командировкам.", "color": "#f59e0b"}, {"id": 14, "name": "Миронов Роман Александрович", "short": "Миронов Р.А.", "role": "Инженер В2 • Смена 3", "hours": 766, "days": 33, "nights": 11, "trips": 14, "vac": 0, "nom": "Надёжный напарник по авионике", "desc": "Уверенно влился в коллектив Смены 3, набрав 33 дневных смены и 14 дней выездных командировок.", "color": "#8b5cf6"}, {"id": 15, "name": "Кузьмин Вадим Сергеевич", "short": "Кузьмин В.С.", "role": "Инженер В2 • Смена 4", "hours": 752, "days": 30, "nights": 30, "trips": 1, "vac": 0, "nom": "Точный баланс дня и ночи", "desc": "Строго выдержанный ритм 30 дневных и 30 ночных смен — ни одной лишней цифры, всё по регламенту.", "color": "#06b6d4"}, {"id": 16, "name": "Куликов Станислав Максимович", "short": "Куликов С.М.", "role": "Авиатехник / Механик • Смена 4", "hours": 747, "days": 33, "nights": 33, "trips": 0, "vac": 11, "nom": "Открытие года", "desc": "Главное открытие 2026 года! Быстро освоился на перроне и стал незаменимым помощником для инженеров Смены 4.", "color": "#ec4899"}, {"id": 17, "name": "Першин Сергей Борисович", "short": "Першин С.Б.", "role": "Инженер В2 • Смена 3", "hours": 414, "days": 51, "nights": 0, "trips": 0, "vac": 0, "nom": "Спринтер осенне-зимнего сезона", "desc": "Мощный финишный рывок в конце года — 51 дневной выход подряд на подмогу бригаде перед праздниками.", "color": "#f97316"}, {"id": 18, "name": "Горин Никита Дмитриевич", "short": "Горин Н.Д.", "role": "Авиатехник / Механик • Смена 1", "hours": 0, "days": 0, "nights": 0, "trips": 0, "vac": 28, "nom": "Король топливного дренажа и тяжёлой артиллерии", "desc": "Незаменимый боец Смены 1 при сливе топлива и самых трудоёмких работах на трёх бортах. Там, где тяжело — там Никита!", "color": "#eab308"}, {"id": 19, "name": "Галауов Радим Рафилевич", "short": "Галауов Р.Р.", "role": "Авиатехник / Механик • Смена 4", "hours": 0, "days": 0, "nights": 0, "trips": 0, "vac": 42, "nom": "Мастер слива топлива и сложных задач", "desc": "Главная ударная сила при сливе топлива и тяжёлых работах на перроне. Надёжный тыл Смены 4 в любую погоду.", "color": "#10b981"}, {"id": 20, "name": "Семенов Александр Сергеевич", "short": "Семенов А.С.", "role": "Специалист бригады", "hours": 0, "days": 0, "nights": 0, "trips": 0, "vac": 0, "nom": "Наш человек сразу на два фронта", "desc": "Успевает работать и у нас, и в соседней бригаде — универсальное связующее звено между сменами.", "color": "#3b82f6"}];
+  const COUPONS = ["Уйти на 5 мин пораньше", "Доп. командировка", "Кофе от всей смены", "Пропуск планёрки", "Иммунитет от рутины", "Выбор вкусняшек к чаю"];
+  const QUIZ = [{"q": "С какой стороны крыла у Airbus A320 расположен зелёный навигационный огонь?", "opts": ["С левой стороны", "С правой стороны", "На киле"], "ans": 1}, {"q": "Где на Airbus A320 находится вспомогательная силовая установка (ВСУ / APU)?", "opts": ["В хвостовой части фюзеляжа", "В нише передней стойки шасси", "В центроплане"], "ans": 0}, {"q": "Сколько независимых гидросистем установлено на Airbus A320?", "opts": ["2 (Left и Right)", "3 (Green, Blue, Yellow)", "4 (A, B, C, D)"], "ans": 1}, {"q": "Сколько аварийных выходов на крыло (овервингов) у стандартного Airbus A320?", "opts": ["Всего 2 (по 1 на крыло)", "Всего 4 (по 2 на крыло)", "Всего 6 (по 3 на крыло)"], "ans": 1}, {"q": "Для чего на Airbus A320 служит PTU (Power Transfer Unit)?", "opts": ["Перекачивает топливо между крыльями", "Передаёт мощность между системами Green и Yellow без смешивания жидкости", "Запускает ВСУ в воздухе"], "ans": 1}, {"q": "Чем приводится в действие аварийный генератор CSM/G на Airbus A320?", "opts": ["От отбора воздуха двигателей", "От синей гидросистемы (Blue) и турбины RAT", "От аккумуляторных батарей"], "ans": 1}, {"q": "Как нумеруются лопатки вентилятора (Fan Blades) на двигателе CFM LEAP-1A?", "opts": ["По часовой стрелке, глядя спереди", "Против часовой стрелки, глядя спереди", "В произвольном порядке по весу"], "ans": 1}, {"q": "Сколько всего колёс на всех стойках шасси у стандартного Airbus A320?", "opts": ["4 колеса", "6 колёс", "10 колёс"], "ans": 1}];
+
+  const TOTAL_TRIPS = EMPLOYEES.reduce((s, e) => s + e.trips, 0);
+  const TOTAL_VAC = EMPLOYEES.reduce((s, e) => s + e.vac, 0);
+  const TOTAL_HOURS = EMPLOYEES.reduce((s, e) => s + e.hours, 0);
+  const NORM_VAC_TOTAL = EMPLOYEES.length * 42;
+  const UNUSED_VAC_TOTAL = Math.max(0, NORM_VAC_TOTAL - TOTAL_VAC);
+  const VAC_PCT_TOTAL = Math.round((TOTAL_VAC / NORM_VAC_TOTAL) * 100);
+
+  // Позиции для 20 шаров равномерно по ярусам ёлки (%)
+  const POSITIONS = [
+    [50, 19],
+    [43, 27], [57, 27],
+    [37, 36], [50, 35], [63, 36],
+    [32, 46], [44, 45], [56, 45], [68, 46],
+    [27, 57], [39, 56], [50, 57], [61, 56], [73, 57],
+    [22, 69], [36, 68], [50, 69], [64, 68], [78, 69]
+  ];
+
+  // Обнулённые голоса в текущей сессии
+  const votes = {};
+  EMPLOYEES.forEach(e => votes[e.id] = 0);
+
+  // Отрисовка шаров на ёлке
+  const layer = document.getElementById('ornamentsLayer');
+  EMPLOYEES.forEach((emp, idx) => {
+    const [x, y] = POSITIONS[idx];
+    const el = document.createElement('div');
+    el.className = 'ornament';
+    el.style.left = x + '%';
+    el.style.top = y + '%';
+    el.style.background = `radial-gradient(circle at 30% 30%, #ffffff88, ${emp.color} 60%, #00000088)`;
+    el.innerHTML = `<span class="ornament-tip">${emp.short.split(' ')[0]}</span>`;
+    el.onclick = (ev) => {
+      ev.stopPropagation();
+      launchFirework(ev.clientX, ev.clientY);
+      openEmpModal(emp);
+    };
+    layer.appendChild(el);
+  });
+
+  document.getElementById('treeSvg').onclick = (ev) => {
+    launchFirework(ev.clientX, ev.clientY);
+  };
+
+  document.getElementById('starBtn').onclick = (ev) => {
+    ev.stopPropagation();
+    launchFirework(ev.clientX, ev.clientY);
+    openStarModal();
+  };
+
+  // Карточка сотрудника (5 слайдов)
+  let currentEmp = null;
+  let empSlide = 0;
+  let wheelAngle = 0;
+
+  function openEmpModal(emp) {
+    currentEmp = emp;
+    empSlide = 0;
+    renderEmpSlide();
+    document.getElementById('empModal').classList.add('open');
+  }
+
+  function stepEmpSlide(dir) {
+    empSlide = (empSlide + dir + 5) % 5;
+    renderEmpSlide();
+  }
+
+  function renderEmpSlide() {
+    const emp = currentEmp;
+    const dots = document.getElementById('empDots');
+    dots.innerHTML = [0,1,2,3,4].map(i => `<div class="dot ${i === empSlide ? 'active' : ''}"></div>`).join('');
+
+    const body = document.getElementById('empSlideBody');
+    const tripPct = TOTAL_TRIPS > 0 ? ((emp.trips / TOTAL_TRIPS) * 100).toFixed(1) : '0.0';
+    const vacPct = Math.min(100, Math.round((emp.vac / 42) * 100));
+    const unused = Math.max(0, 42 - emp.vac);
+    const unusedPct = Math.max(0, 100 - vacPct);
+    const vacText = unused > 0
+      ? `Недогуляно: ${unused} дн. (${unusedPct}%)`
+      : emp.vac > 42
+        ? `Перевыполнено на +${emp.vac - 42} дн.`
+        : `Норма 42 дня закрыта на 100%`;
+
+    if (empSlide === 0) {
+      body.innerHTML = `
+        <div class="emp-title">${emp.name}</div>
+        <div class="emp-role">${emp.role}</div>
+        <div class="nom-badge">🏆 ${emp.nom}</div>
+        <div class="emp-desc">${emp.desc}</div>
+      `;
+    } else if (empSlide === 1) {
+      body.innerHTML = `
+        <div class="emp-title">${emp.short}</div>
+        <div class="emp-role">Выработка за 2026 год</div>
+        <div class="stat-row">
+          <div class="stat-lbl">Всего часов на линии</div>
+          <div class="stat-num">${emp.hours.toLocaleString('ru-RU')} ч</div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-lbl">Отработанные смены</div>
+          <div class="stat-num">${emp.days} дневных / ${emp.nights} ночных смен</div>
+        </div>
+      `;
+    } else if (empSlide === 2) {
+      body.innerHTML = `
+        <div class="emp-title">${emp.short}</div>
+        <div class="emp-role">Командировки и Отпуск (норма 42 дн.)</div>
+        <div class="stat-row">
+          <div class="stat-lbl">Командировки</div>
+          <div class="stat-num">${emp.trips} дн. (${tripPct}% всех командировок смены)</div>
+          <div class="prog-bg"><div class="prog-fill blue" style="width:${Math.min(100, parseFloat(tripPct) * 5)}%"></div></div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-lbl">Отпуск (база 42 дня)</div>
+          <div class="stat-num">${emp.vac} дн. (${vacPct}%)</div>
+          <div class="prog-bg"><div class="prog-fill" style="width:${vacPct}%"></div></div>
+          <div class="stat-sub">${vacText}</div>
+        </div>
+      `;
+    } else if (empSlide === 3) {
+      body.innerHTML = `
+        <div class="emp-title">${emp.short}</div>
+        <div class="emp-role">Голосование за номинацию года</div>
+        <div class="nom-badge">«${emp.nom}»</div>
+        <div class="stat-row" style="text-align:center;">
+          <div class="stat-lbl">Текущие голоса</div>
+          <div class="stat-num" id="voteCount">${votes[emp.id]}</div>
+        </div>
+        <button class="vote-btn" onclick="castVote(${emp.id}, event)">👍 Поддержать коллегу</button>
+      `;
+    } else if (empSlide === 4) {
+      body.innerHTML = `
+        <div class="emp-title" style="text-align:center; font-size:15px;">Колесо призов на 2027 год</div>
+        <div class="wheel-wrap">
+          <div class="wheel-pointer">▼</div>
+          <canvas id="wheelCanvas" width="210" height="210"></canvas>
+        </div>
+        <button class="spin-btn" onclick="spinWheel(event)">🎡 Крутить барабан</button>
+        <div class="prize-result" id="prizeResult"></div>
+      `;
+      setTimeout(drawWheel, 10);
+    }
+  }
+
+  function castVote(id, ev) {
+    votes[id] = (votes[id] || 0) + 1;
+    const el = document.getElementById('voteCount');
+    if (el) el.textContent = votes[id];
+    launchFirework(ev.clientX, ev.clientY);
+  }
+
+  function drawWheel() {
+    const c = document.getElementById('wheelCanvas');
+    if (!c) return;
+    const ctx = c.getContext('2d');
+    const colors = ['#ef4444', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899'];
+    const slice = (2 * Math.PI) / COUPONS.length;
+    ctx.clearRect(0, 0, 210, 210);
+    COUPONS.forEach((label, i) => {
+      const start = i * slice;
+      ctx.beginPath();
+      ctx.moveTo(105, 105);
+      ctx.arc(105, 105, 102, start, start + slice);
+      ctx.fillStyle = colors[i % colors.length];
+      ctx.fill();
+      ctx.save();
+      ctx.translate(105, 105);
+      ctx.rotate(start + slice / 2);
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 9.5px sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(label.slice(0, 18), 94, 4);
+      ctx.restore();
+    });
+  }
+
+  function spinWheel(ev) {
+    const c = document.getElementById('wheelCanvas');
+    if (!c) return;
+    const extra = 1440 + Math.floor(Math.random() * 360);
+    wheelAngle += extra;
+    c.style.transform = `rotate(${wheelAngle}deg)`;
+    const norm = (360 - ((wheelAngle + 90) % 360)) % 360;
+    const idx = Math.floor(norm / (360 / COUPONS.length)) % COUPONS.length;
+    setTimeout(() => {
+      const res = document.getElementById('prizeResult');
+      if (res) res.textContent = '🎁 Выпало: ' + COUPONS[idx] + '!';
+      launchFirework(ev.clientX, ev.clientY);
+    }, 3250);
+  }
+
+  // Общие итоги смены (Звезда — 4 слайда)
+  let starSlide = 0;
+  function openStarModal() {
+    starSlide = 0;
+    renderStarSlide();
+    document.getElementById('starModal').classList.add('open');
+  }
+  function stepStarSlide(dir) {
+    starSlide = (starSlide + dir + 4) % 4;
+    renderStarSlide();
+  }
+  function renderStarSlide() {
+    const dots = document.getElementById('starDots');
+    dots.innerHTML = [0,1,2,3].map(i => `<div class="dot ${i === starSlide ? 'active' : ''}"></div>`).join('');
+    const body = document.getElementById('starSlideBody');
+
+    if (starSlide === 0) {
+      body.innerHTML = `
+        <div class="emp-title">Итоги 2026 года • Смена Airbus</div>
+        <div class="emp-role">20 специалистов • 3 борта под контролем</div>
+        <div class="stat-row">
+          <div class="stat-lbl">Общий налёт бригады</div>
+          <div class="stat-num">${TOTAL_HOURS.toLocaleString('ru-RU')} часов</div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-lbl">Выпито кофе на сменах</div>
+          <div class="stat-num">☕ 2 880 кружек</div>
+          <div class="stat-sub">Главное топливо для бодрых ночных выпусков</div>
+        </div>
+      `;
+    } else if (starSlide === 1) {
+      body.innerHTML = `
+        <div class="emp-title">Командировки и Отпуска</div>
+        <div class="emp-role">Сводка по бригаде (база 42 дн./чел.)</div>
+        <div class="stat-row">
+          <div class="stat-lbl">Всего дней в командировках</div>
+          <div class="stat-num">✈️ ${TOTAL_TRIPS} дней</div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-lbl">Отгуляно отпусков бригадой</div>
+          <div class="stat-num">🌴 ${TOTAL_VAC} из ${NORM_VAC_TOTAL} дн. (${VAC_PCT_TOTAL}%)</div>
+          <div class="prog-bg"><div class="prog-fill" style="width:${VAC_PCT_TOTAL}%"></div></div>
+          <div class="stat-sub">Недогуляно бригадой: ${UNUSED_VAC_TOTAL} дн. (${100 - VAC_PCT_TOTAL}%)</div>
+        </div>
+      `;
+    } else if (starSlide === 2) {
+      body.innerHTML = `
+        <div class="emp-role" style="margin-bottom:6px;">ТРОЙКА ЛИДЕРОВ СМЕНЫ 2026</div>
+        <div class="top3-big">1. Карамнов Александр Николаевич — 2 355 ч</div>
+        <div class="top3-big">2. Адельшин Донат Вениаминович — 2 346 ч</div>
+        <div class="top3-big">3. Новичихин Алексей Олегович — 2 219 ч</div>
+        <div class="stat-row" style="margin-top:8px;">
+          <div class="stat-lbl">Топ по командировкам / отпускам</div>
+          <div class="mini-list">
+            ✈️ Командировки: Адельшин (75 дн.), Королёв (74 дн.), Новичихин и Евграфов (по 52 дн.)<br>
+            🌴 Отпуска: Тарусин (87 дн.), Евграфов (77 дн.), Адельшин и Нуйкин (по 45 дн.)
+          </div>
+        </div>
+      `;
+    } else if (starSlide === 3) {
+      body.innerHTML = `
+        <div class="emp-title" style="text-align:center;">С Новым 2027 Годом! 🎄✈️</div>
+        <div class="nom-badge" style="text-align:center; margin-top:12px;">
+          Мягких посадок, исправных бортов, спокойных ночей и 100% закрытых отпусков в 2027 году!
+        </div>
+        <div class="emp-desc" style="text-align:center;">
+          Спасибо каждому из 20 человек за плечо на перроне и командный дух!
+        </div>
+      `;
+    }
+  }
+
+  // Викторина по A320 (Подарки под ёлкой)
+  let quizIdx = 0;
+  function openQuiz(startIdx, ev) {
+    ev.stopPropagation();
+    launchFirework(ev.clientX, ev.clientY);
+    quizIdx = startIdx % QUIZ.length;
+    renderQuiz();
+    document.getElementById('quizModal').classList.add('open');
+  }
+  function nextQuizQuestion() {
+    quizIdx = (quizIdx + 1) % QUIZ.length;
+    renderQuiz();
+  }
+  function renderQuiz() {
+    const item = QUIZ[quizIdx];
+    const body = document.getElementById('quizBody');
+    body.innerHTML = `
+      <div class="quiz-q">${quizIdx + 1}. ${item.q}</div>
+      ${item.opts.map((opt, i) => `<button class="quiz-opt" onclick="checkQuiz(this, ${i}, ${item.ans}, event)">${opt}</button>`).join('')}
+    `;
+  }
+  function checkQuiz(btn, chosen, ans, ev) {
+    const all = document.querySelectorAll('.quiz-opt');
+    all.forEach((b, i) => {
+      b.disabled = true;
+      if (i === ans) b.classList.add('correct');
+    });
+    if (chosen !== ans) {
+      btn.classList.add('wrong');
+    } else {
+      launchFirework(ev.clientX, ev.clientY);
+    }
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  // Салют и снежинки на Canvas
+  const canvas = document.getElementById('fxCanvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  let snowflakes = Array.from({length: 36}, () => ({
+    x: Math.random() * window.innerWidth,
+    y: Math.random() * window.innerHeight,
+    r: 1.5 + Math.random() * 2.5,
+    s: 0.4 + Math.random() * 0.9
+  }));
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  function launchFirework(x, y) {
+    const palette = ['#fde047', '#34d399', '#60a5fa', '#f472b6', '#fb923c', '#ffffff'];
+    for (let i = 0; i < 34; i++) {
+      const angle = (Math.PI * 2 * i) / 34;
+      const speed = 2 + Math.random() * 4.5;
+      particles.push({
+        x, y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        alpha: 1,
+        color: palette[i % palette.length]
+      });
+    }
+  }
+
+  function animateFx() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    // Снег
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+    snowflakes.forEach(f => {
+      f.y += f.s;
+      f.x += Math.sin(f.y * 0.02) * 0.3;
+      if (f.y > canvas.height) { f.y = -5; f.x = Math.random() * canvas.width; }
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    // Салют
+    particles = particles.filter(p => p.alpha > 0.03);
+    particles.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.08;
+      p.alpha *= 0.94;
+      ctx.globalAlpha = p.alpha;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(animateFx);
+  }
+  animateFx();
+</script>
+</body>
+</html>
